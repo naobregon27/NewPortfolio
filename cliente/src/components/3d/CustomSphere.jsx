@@ -103,7 +103,7 @@ const CustomTorus = ({ position, scale, color1 = [0.133, 0.545, 0.133], color2 =
       scale={scale}
       onPointerMove={handlePointerMove}
     >
-      <torusGeometry args={[1.5, 0.5, 64, 100]} />
+      <torusGeometry args={[1.5, 0.5, 20, 40]} />
       <shaderMaterial
         ref={materialRef}
         vertexShader={vertexShader}
@@ -115,7 +115,7 @@ const CustomTorus = ({ position, scale, color1 = [0.133, 0.545, 0.133], color2 =
           uColor2: { value: new THREE.Vector3(...color2) },
           uMouse: { value: new THREE.Vector2(0, 0) }
         }}
-        side={THREE.DoubleSide}
+        side={THREE.FrontSide}
       />
     </mesh>
   );

@@ -2,52 +2,29 @@ import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { Canvas } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import CustomSphere from '../components/3d/CustomSphere';
 
 const Home = () => {
-  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
+  const heroRef = useRef(null);
+  const [heroVisible, setHeroVisible] = useState(true);
 
   useEffect(() => {
-    const handleMouseMove = (e) => {
-      setMousePosition({
-        x: (e.clientX / window.innerWidth) * 2 - 1,
-        y: -(e.clientY / window.innerHeight) * 2 + 1,
-      });
-    };
+    const hero = heroRef.current;
+    if (!hero) return;
 
-    window.addEventListener('mousemove', handleMouseMove);
-    return () => window.removeEventListener('mousemove', handleMouseMove);
+    const observer = new IntersectionObserver(
+      ([entry]) => setHeroVisible(entry.isIntersecting),
+      { threshold: 0.08 }
+    );
+    observer.observe(hero);
+    return () => observer.disconnect();
   }, []);
 
   return (
     <div className="min-h-screen relative overflow-hidden">
-      {/* Animated Background Particles */}
-      <div className="particle-bg">
-        {[...Array(30)].map((_, i) => (
-          <motion.div
-            key={i}
-            className="particle"
-            style={{
-              left: `${Math.random() * 100}%`,
-              top: `${Math.random() * 100}%`,
-            }}
-            animate={{
-              y: [0, -20, 0],
-              x: [0, Math.random() * 15 - 7.5, 0],
-              opacity: [0.15, 0.4, 0.15],
-            }}
-            transition={{
-              duration: 4 + Math.random() * 3,
-              repeat: Infinity,
-              delay: Math.random() * 2,
-            }}
-          />
-        ))}
-      </div>
-
       {/* Hero Section */}
-      <section className="relative h-screen flex items-center justify-center">
+      <section ref={heroRef} className="relative h-screen flex items-center justify-center">
         {/* Background 3D Sphere */}
         <div className="fixed inset-0 w-full h-full z-0">
           <Canvas
@@ -55,8 +32,12 @@ const Home = () => {
               position: [0, 0, 20], 
               fov: 75,
               near: 0.1,
-              far: 5000 
+              far: 100 
             }}
+            dpr={[1, 1.25]}
+            frameloop={heroVisible ? 'always' : 'never'}
+            performance={{ min: 0.5 }}
+            gl={{ antialias: false, powerPreference: 'high-performance', stencil: false }}
             style={{ width: '100vw', height: '100vh' }}
           >
             <ambientLight intensity={1.5} />
@@ -202,7 +183,7 @@ const Home = () => {
             className="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-5xl mx-auto"
           >
             {[
-              { number: "11+", label: "Proyectos Completados", icon: "🎯" },
+              { number: "50+", label: "Proyectos trabajados", icon: "🎯" },
               { number: "4+", label: "Años de Experiencia", icon: "⏱️" },
               { number: "20+", label: "Tecnologías", icon: "⚡" },
               { number: "100%", label: "Clientes Satisfechos", icon: "⭐" }

@@ -8,20 +8,51 @@ const Projects = () => {
   const [lightboxImage, setLightboxImage] = useState(null);
 
   const handlePrevImage = (projectId) => {
-    setCurrentImageIndex((prev) => ({
-      ...prev,
-      [projectId]: prev[projectId] > 0 ? prev[projectId] - 1 : projects.find(p => p.id === projectId).images.length - 1
-    }));
+    setCurrentImageIndex((prev) => {
+      const total = projects.find((p) => p.id === projectId).images.length;
+      const current = prev[projectId] ?? 0;
+      return {
+        ...prev,
+        [projectId]: current > 0 ? current - 1 : total - 1
+      };
+    });
   };
 
   const handleNextImage = (projectId) => {
-    setCurrentImageIndex((prev) => ({
-      ...prev,
-      [projectId]: prev[projectId] < projects.find(p => p.id === projectId).images.length - 1 ? prev[projectId] + 1 : 0
-    }));
+    setCurrentImageIndex((prev) => {
+      const total = projects.find((p) => p.id === projectId).images.length;
+      const current = prev[projectId] ?? 0;
+      return {
+        ...prev,
+        [projectId]: current < total - 1 ? current + 1 : 0
+      };
+    });
   };
 
   const projects = [
+    {
+      id: 12,
+      title: 'Referix',
+      description: 'App móvil de referidos inmobiliarios en producción. La desarrollé de punta a punta (producto, UI y flujos conectados a backend) y hoy está en uso real.<br/><br/>Convierte el boca a boca en un sistema medible: el referido se une a su inmobiliaria con un código, carga clientes potenciales, sigue el pipeline comercial y gana estrellas que canjea por premios.',
+      images: [
+        '/ddsaaddddd.jpg',
+        '/ddd.jpg',
+        '/aaasa.jpg',
+        '/1000739116.jpg',
+        '/dsadasad.jpg',
+        '/dsaaaaaxxx.jpg',
+      ],
+      imageFit: 'contain',
+      category: 'mobile',
+      technologies: ['React Native', 'Expo', 'Zustand', 'React Query', 'API REST'],
+      appStore: 'https://apps.apple.com/ar/app/referix/id6762164816',
+      playStore: 'https://play.google.com/store/apps/details?id=com.referidosinmobiliarios.app',
+      metrics: {
+        status: 'En producción en App Store y Google Play',
+        scope: 'Producto, UI y backend de punta a punta',
+        usage: 'En uso real por inmobiliarias'
+      }
+    },
     {
       id: 1,
       title: 'Syncronizacion con Kommo',
@@ -270,7 +301,6 @@ const Projects = () => {
             {filteredProjects.map((project) => (
               <motion.div
                 key={project.id}
-                layout
                 initial={{ opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.9 }}
@@ -283,7 +313,9 @@ const Projects = () => {
                       <img
                         src={project.images[currentImageIndex[project.id] || 0]}
                         alt={project.title}
-                        className="w-full h-full object-cover cursor-zoom-in"
+                        className={`w-full h-full cursor-zoom-in ${project.imageFit === 'contain' ? 'object-contain bg-zinc-950' : 'object-cover'}`}
+                        loading="lazy"
+                        decoding="async"
                         onClick={() => setLightboxImage(project.images[currentImageIndex[project.id] || 0])}
                       />
                       <div className="absolute inset-x-0 bottom-0 flex justify-between p-2 z-30">
@@ -314,45 +346,77 @@ const Projects = () => {
                       src={project.image}
                       alt={project.title}
                       className="w-full h-full object-cover cursor-zoom-in"
+                      loading="lazy"
+                      decoding="async"
                       onClick={() => setLightboxImage(project.image)}
                     />
                   )}
                   <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center z-10">
                     <div className="flex space-x-4 pointer-events-auto">
-                      <a
-                        href={project.link}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-white hover:text-primary transition-colors"
-                      >
-                        <svg
-                          className="w-6 h-6"
-                          fill="none"
-                          stroke="currentColor"
-                          viewBox="0 0 24 24"
+                      {project.appStore && (
+                        <a
+                          href={project.appStore}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-white hover:text-primary transition-colors"
+                          aria-label="Descargar en App Store"
                         >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
-                          />
-                        </svg>
-                      </a>
-                      <a
-                        href={project.github}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-white hover:text-primary transition-colors"
-                      >
-                        <svg
-                          className="w-6 h-6"
-                          fill="currentColor"
-                          viewBox="0 0 24 24"
+                          <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/>
+                          </svg>
+                        </a>
+                      )}
+                      {project.playStore && (
+                        <a
+                          href={project.playStore}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-white hover:text-primary transition-colors"
+                          aria-label="Descargar en Google Play"
                         >
-                          <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
-                        </svg>
-                      </a>
+                          <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M3.6 1.8c-.3.3-.5.8-.5 1.4v17.6c0 .6.2 1.1.6 1.4l.1.1 9.9-9.9v-.2L3.6 1.8zm13.2 7.5-2.8 2.8 2.8 2.8 3.2-1.8c.9-.5.9-1.4 0-1.9l-3.2-1.9zm-3.5 3.5-9.4 9.4c.4.2.9.2 1.5-.1l10.7-6.1-2.8-3.2zm0-1.6 2.8-3.2L5.4 1.9c-.6-.3-1.1-.3-1.5-.1l9.4 9.4z"/>
+                          </svg>
+                        </a>
+                      )}
+                      {project.link && (
+                        <a
+                          href={project.link}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-white hover:text-primary transition-colors"
+                        >
+                          <svg
+                            className="w-6 h-6"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
+                            />
+                          </svg>
+                        </a>
+                      )}
+                      {project.github && (
+                        <a
+                          href={project.github}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-white hover:text-primary transition-colors"
+                        >
+                          <svg
+                            className="w-6 h-6"
+                            fill="currentColor"
+                            viewBox="0 0 24 24"
+                          >
+                            <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+                          </svg>
+                        </a>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -390,7 +454,31 @@ const Projects = () => {
                       </span>
                     ))}
                   </div>
-                  {(project.id === 8 || project.id === 10 || project.id === 11) && (
+                  {(project.appStore || project.playStore) && (
+                    <div className="flex flex-col gap-2 mb-3">
+                      {project.appStore && (
+                        <a
+                          href={project.appStore}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="w-full bg-black text-white py-2.5 px-4 rounded-lg font-medium text-center text-sm hover:bg-zinc-800 transition-colors"
+                        >
+                          Descargar en App Store
+                        </a>
+                      )}
+                      {project.playStore && (
+                        <a
+                          href={project.playStore}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="w-full bg-zinc-900 text-white py-2.5 px-4 rounded-lg font-medium text-center text-sm border border-zinc-700 hover:bg-zinc-800 transition-colors"
+                        >
+                          Descargar en Google Play
+                        </a>
+                      )}
+                    </div>
+                  )}
+                  {(project.id === 8 || project.id === 10 || project.id === 11 || project.id === 12) && (
                     <button
                       onClick={() => setOpenModalId(project.id)}
                       className="w-full bg-gradient-to-r from-green-500 to-teal-500 text-white py-2 px-4 rounded-lg font-medium hover:from-green-600 hover:to-teal-600 transition-all duration-300 transform hover:scale-105"
@@ -953,6 +1041,105 @@ const Projects = () => {
                     className="flex-1 bg-gray-800 text-white py-3 px-6 rounded-lg font-medium text-center hover:bg-gray-900 transition-all duration-300 transform hover:scale-105"
                   >
                     💻 Ver Código en GitHub
+                  </a>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Modal Referix */}
+      <AnimatePresence>
+        {openModalId === 12 && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+            onClick={() => setOpenModalId(null)}
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.9, y: 20 }}
+              transition={{ duration: 0.3 }}
+              className="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-hidden"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="bg-gradient-to-r from-amber-500 to-yellow-600 text-white p-6">
+                <div className="flex justify-between items-center">
+                  <h2 className="text-2xl font-bold">Referix</h2>
+                  <button
+                    onClick={() => setOpenModalId(null)}
+                    className="text-white/80 hover:text-white transition-colors"
+                  >
+                    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                </div>
+                <p className="text-white/90 mt-2">App móvil de referidos inmobiliarios en producción</p>
+              </div>
+
+              <div className="p-6 overflow-y-auto max-h-[calc(90vh-120px)]">
+                <p className="text-gray-700 mb-6">
+                  La desarrollé de punta a punta (producto, UI y flujos conectados a backend) y hoy está en uso real. Convierte el boca a boca en un sistema medible: el referido se une a su inmobiliaria con un código, carga clientes potenciales, sigue el pipeline comercial y gana estrellas que canjea por premios.
+                </p>
+
+                <div className="mb-8">
+                  <h3 className="text-xl font-bold mb-4 text-gray-800">Qué incluye</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {[
+                      ['Auth y perfil', 'Email, Google y Apple, onboarding y perfil por organización'],
+                      ['Leads', 'Carga y seguimiento con estados, contacto, notas y recordatorios'],
+                      ['Propiedades', 'Catálogo con detalle, compartir y estimación de recompensas'],
+                      ['Gamificación', 'Estrellas, ranking, logros, campañas con countdown y sorteos'],
+                      ['Premios', 'Tienda de premios con historial de canjes'],
+                      ['Avisos y datos', 'Notificaciones push, QR / escaneo y estadísticas personales'],
+                      ['Branding', 'Logo, colores e identidad de cada inmobiliaria dentro de la app'],
+                    ].map(([title, text]) => (
+                      <div key={title} className="flex items-start space-x-3">
+                        <span className="mt-1 w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
+                        <div>
+                          <p className="font-medium text-gray-800">{title}</p>
+                          <p className="text-sm text-gray-600">{text}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="mb-6">
+                  <h3 className="text-xl font-bold mb-4 text-gray-800">Stack</h3>
+                  <div className="flex flex-wrap gap-2">
+                    {projects.find((p) => p.id === 12)?.technologies.map((tech) => (
+                      <span
+                        key={tech}
+                        className="px-4 py-2 bg-amber-50 text-gray-700 rounded-full text-sm font-medium border border-amber-200"
+                      >
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="flex flex-col sm:flex-row gap-4">
+                  <a
+                    href="https://apps.apple.com/ar/app/referix/id6762164816"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex-1 bg-black text-white py-3 px-6 rounded-lg font-medium text-center hover:bg-zinc-800 transition-colors"
+                  >
+                    Descargar en App Store
+                  </a>
+                  <a
+                    href="https://play.google.com/store/apps/details?id=com.referidosinmobiliarios.app"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex-1 bg-gradient-to-r from-amber-500 to-yellow-600 text-white py-3 px-6 rounded-lg font-medium text-center hover:from-amber-600 hover:to-yellow-700 transition-colors"
+                  >
+                    Descargar en Google Play
                   </a>
                 </div>
               </div>
